@@ -1,11 +1,11 @@
 {
-  "label": "Bias hari Rabu, 09-12-2026",
-  "date": "2026-12-09",
+  "label": "Bias hari Kamis, 10-12-2026",
+  "date": "2026-12-10",
   "bias": "No Bias",
   "reason": "Candle kedua men-sweep kedua sisi candle pertama sekaligus.",
   "reference_candles": {
-    "candle1_date": "2026-12-08",
-    "candle2_date": "2026-12-09"
+    "candle1_date": "2026-12-09",
+    "candle2_date": "2026-12-10"
   },
-  "updated_at": "2026-12-09T17:54:58.529003+00:00"
+  "updated_at": "2026-12-10T19:41:09.972086+00:00"
 }
