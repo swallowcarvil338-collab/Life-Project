@@ -1,11 +1,11 @@
 {
-  "label": "Bias hari Selasa, 15-12-2026",
-  "date": "2026-12-15",
-  "bias": "No Bias",
-  "reason": "Candle kedua terkurung penuh di range candle pertama.",
+  "label": "Bias hari Rabu, 16-12-2026",
+  "date": "2026-12-16",
+  "bias": "Bearish",
+  "reason": "Continuation: body candle kedua break di bawah low candle pertama dan candle-nya bearish.",
   "reference_candles": {
     "candle1_date": "2026-12-15",
     "candle2_date": "2026-12-16"
   },
-  "updated_at": "2026-12-16T00:22:03.186772+00:00"
+  "updated_at": "2026-12-16T15:23:25.948064+00:00"
 }
