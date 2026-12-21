@@ -1,5 +1,5 @@
 /* ---------- 26. READING TRACKER (Bookmory-inspired) ---------- */
-function dayKey(d){ return d.toISOString().slice(0,10); }
+function dayKey(d){ return formatDateKey(d); }
 
 function minutesOnDate(dateStr){
   return state.readingSessions.filter(s=>s.date===dateStr).reduce((a,s)=>a+(s.minutes||0),0);
@@ -15,12 +15,12 @@ function fmtDuration(mins){
 
 function readingStreak(){
   let streak = 0;
-  let cursor = new Date();
-  // if no session logged today yet, start checking from yesterday
-  if(minutesOnDate(dayKey(cursor))===0) cursor.setDate(cursor.getDate()-1);
-  while(minutesOnDate(dayKey(cursor))>0){
+  let cursor = todayStr();
+  // If no session is logged today yet, continue checking from yesterday.
+  if(minutesOnDate(cursor)===0) cursor = shiftDateKey(cursor,-1);
+  while(minutesOnDate(cursor)>0){
     streak++;
-    cursor.setDate(cursor.getDate()-1);
+    cursor = shiftDateKey(cursor,-1);
   }
   return streak;
 }

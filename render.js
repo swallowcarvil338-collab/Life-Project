@@ -62,13 +62,13 @@ let activeMissionFilter = 'Semua';
 
 function missionStreak(){
   const dateSet = new Set();
-  state.missions.forEach(m=> (m.completedDates||[]).forEach(d=> dateSet.add(d)));
+  state.missions.forEach(m=> (m.completedDates||[]).forEach(d=>dateSet.add(d)));
+  let cursor = todayStr();
+  if(!dateSet.has(cursor)) cursor = shiftDateKey(cursor,-1);
   let streak = 0;
-  let cursor = new Date();
-  if(!dateSet.has(todayStr())) cursor.setDate(cursor.getDate()-1);
-  while(dateSet.has(cursor.toISOString().slice(0,10))){
+  while(dateSet.has(cursor)){
     streak++;
-    cursor.setDate(cursor.getDate()-1);
+    cursor = shiftDateKey(cursor,-1);
   }
   return streak;
 }
@@ -128,8 +128,9 @@ function toggleMission(id){
     state.stats.missionCompletions += 1;
   } else {
     m.completedDates.splice(idx,1);
-    state.profile.totalXP = Math.max(0,state.profile.totalXP - m.xpReward);
-    state.stats.missionCompletions = Math.max(0, state.stats.missionCompletions - 1);
+    removeXP(m.xpReward);
+    removeSkillXP(CATEGORY_SKILL_MAP[m.category],Math.round(m.xpReward*0.6));
+    state.stats.missionCompletions = Math.max(0,state.stats.missionCompletions-1);
   }
   saveAndRenderAll();
 }

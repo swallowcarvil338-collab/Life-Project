@@ -46,7 +46,8 @@ function toggleTargetGoal(id){
     addSkillXP('productivity',10);
   } else {
     g.doneDate = null;
-    state.profile.totalXP = Math.max(0, state.profile.totalXP - 20);
+    removeXP(20);
+    removeSkillXP('productivity',10);
   }
   saveAndRenderAll();
 }

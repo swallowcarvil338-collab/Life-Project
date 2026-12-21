@@ -15,12 +15,9 @@ function xpTotalAtOrBefore(dateStr){
 
 function renderRecap(){
   const grid = document.getElementById('recapCard');
-  const now = new Date();
-  const start = new Date(now);
-  start.setDate(now.getDate() - (recapPeriod==='week' ? 6 : 29));
-  const startStr = start.toISOString().slice(0,10);
-  const beforeStart = new Date(start); beforeStart.setDate(beforeStart.getDate()-1);
-  const beforeStartStr = beforeStart.toISOString().slice(0,10);
+  const today = todayStr();
+  const startStr = shiftDateKey(today,-(recapPeriod==='week'?6:29));
+  const beforeStartStr = shiftDateKey(startStr,-1);
 
   const xpGained = state.profile.totalXP - xpTotalAtOrBefore(beforeStartStr);
 

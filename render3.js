@@ -71,51 +71,78 @@ function saveTradingPlan(){
 
 /* ---------- 10c. TRADING STATISTICS ---------- */
 function computeTradeStats(){
-  const sorted = [...state.trades].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
-  let wins=0, losses=0;
-  const results = sorted.map(t=>{
-    const net = (parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0);
-    if(net>0) wins++; else if(net<0) losses++;
-    return net;
-  });
-  const total = sorted.length;
-  const wr = total ? Math.round((wins/total)*100) : 0;
+  const sorted = [...state.trades].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
+  const results = sorted.map(trade=>(parseFloat(trade.pipsProfit)||0)-(parseFloat(trade.pipsLoss)||0));
+  const wins = results.filter(value=>value>0);
+  const losses = results.filter(value=>value<0);
+  const breakevens = results.filter(value=>value===0).length;
+  const total = results.length;
+  const decisiveTotal = wins.length + losses.length;
+  const wr = decisiveTotal ? Math.round((wins.length/decisiveTotal)*100) : 0;
+  const grossProfit = wins.reduce((sum,value)=>sum+value,0);
+  const grossLoss = Math.abs(losses.reduce((sum,value)=>sum+value,0));
+  const netPips = results.reduce((sum,value)=>sum+value,0);
+  const profitFactor = grossLoss>0 ? grossProfit/grossLoss : (grossProfit>0 ? Infinity : 0);
 
-  let curStreak=0, curType=null;
+  let currentStreak = 0;
+  let currentType = null;
   for(let i=results.length-1;i>=0;i--){
     const type = results[i]>0?'win':(results[i]<0?'loss':null);
     if(type===null) break;
-    if(curType===null) curType=type;
-    if(type!==curType) break;
-    curStreak++;
+    if(currentType===null) currentType=type;
+    if(type!==currentType) break;
+    currentStreak++;
   }
-  const winStreak = curType==='win'?curStreak:0;
-  const lossStreak = curType==='loss'?curStreak:0;
+  const winStreak = currentType==='win'?currentStreak:0;
+  const lossStreak = currentType==='loss'?currentStreak:0;
 
-  const now = new Date();
-  const weekStart = new Date(now); weekStart.setDate(now.getDate()-6);
-  const weekStartStr = weekStart.toISOString().slice(0,10);
-  const monthStart = new Date(now); monthStart.setDate(now.getDate()-29);
-  const monthStartStr = monthStart.toISOString().slice(0,10);
-  const weekPips = sorted.filter(t=>t.date>=weekStartStr).reduce((a,t)=>a+(parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0),0);
-  const monthPips = sorted.filter(t=>t.date>=monthStartStr).reduce((a,t)=>a+(parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0),0);
+  let equity = 0;
+  let peak = 0;
+  let maxDrawdown = 0;
+  results.forEach(value=>{
+    equity += value;
+    peak = Math.max(peak,equity);
+    maxDrawdown = Math.max(maxDrawdown,peak-equity);
+  });
 
-  return {total, wins, losses, wr, winStreak, lossStreak, weekPips, monthPips};
+  const today = todayStr();
+  const weekStartStr = shiftDateKey(today,-6);
+  const monthStartStr = shiftDateKey(today,-29);
+  const weekPips = sorted.filter(t=>(t.date||'')>=weekStartStr && (t.date||'')<=today)
+    .reduce((sum,t)=>sum+(parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0),0);
+  const monthPips = sorted.filter(t=>(t.date||'')>=monthStartStr && (t.date||'')<=today)
+    .reduce((sum,t)=>sum+(parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0),0);
+
+  return {
+    total,wins:wins.length,losses:losses.length,breakevens,wr,winStreak,lossStreak,
+    weekPips,monthPips,netPips,grossProfit,grossLoss,
+    profitFactorLabel:Number.isFinite(profitFactor)?profitFactor.toFixed(2):(profitFactor===Infinity?'∞':'—'),
+    expectancy:total?netPips/total:0,
+    averageWin:wins.length?grossProfit/wins.length:0,
+    averageLoss:losses.length?grossLoss/losses.length:0,
+    maxDrawdown
+  };
 }
 function renderTradeStats(){
   const s = computeTradeStats();
   const items = [
-    {label:'Total Trade', val:s.total},
-    {label:'Win Trade', val:s.wins},
-    {label:'Loss Trade', val:s.losses},
-    {label:'Win Rate', val:s.wr+'%'},
-    {label:'Win Beruntun', val:s.winStreak},
-    {label:'Loss Beruntun', val:s.lossStreak},
-    {label:'Pips Minggu Ini', val:`${s.weekPips>=0?'+':''}${s.weekPips.toFixed(1)}`},
-    {label:'Pips Bulan Ini', val:`${s.monthPips>=0?'+':''}${s.monthPips.toFixed(1)}`},
+    {label:'Total Trade',val:s.total},
+    {label:'Win Trade',val:s.wins},
+    {label:'Loss Trade',val:s.losses},
+    {label:'Break Even',val:s.breakevens},
+    {label:'Win Rate (W/L)',val:s.wr+'%'},
+    {label:'Win Beruntun',val:s.winStreak},
+    {label:'Loss Beruntun',val:s.lossStreak},
+    {label:'Pips Minggu Ini',val:`${s.weekPips>=0?'+':''}${s.weekPips.toFixed(1)}`},
+    {label:'Pips 30 Hari',val:`${s.monthPips>=0?'+':''}${s.monthPips.toFixed(1)}`},
+    {label:'Profit Factor',val:s.profitFactorLabel},
+    {label:'Expectancy',val:`${s.expectancy>=0?'+':''}${s.expectancy.toFixed(1)} pips`},
+    {label:'Rata-rata Win',val:`+${s.averageWin.toFixed(1)} pips`},
+    {label:'Rata-rata Loss',val:`-${s.averageLoss.toFixed(1)} pips`},
+    {label:'Max Drawdown',val:`${s.maxDrawdown.toFixed(1)} pips`}
   ];
-  document.getElementById('tradeStatsGrid').innerHTML = items.map(i=>`
-    <div class="card stat-card"><div class="stat-value" style="font-size:20px;">${i.val}</div><div class="stat-label">${i.label}</div></div>
+  document.getElementById('tradeStatsGrid').innerHTML = items.map(item=>`
+    <div class="card stat-card"><div class="stat-value" style="font-size:20px;">${item.val}</div><div class="stat-label">${item.label}</div></div>
   `).join('');
 }
 
@@ -139,7 +166,7 @@ function renderStats(){
     {label:'Total XP', val:s.profile.totalXP},
     {label:'Jam Belajar', val:Math.round(s.stats.learningHours)},
     {label:'Jam Membaca', val:Math.round(s.stats.readingHours)},
-    {label:'Jam Trading', val:s.stats.tradingHours},
+    {label:'Trade Dicatat', val:s.trades.length},
     {label:'Jumlah Buku', val:s.books.length},
     {label:'Jumlah Quest', val:s.stats.missionCompletions},
     {label:'Jumlah Achievement', val:Object.keys(s.achievements).length},
@@ -155,3 +182,54 @@ function renderStats(){
   `).join('');
 }
 
+
+
+/* ---------- 35. LIFE OVERVIEW ---------- */
+function renderLifeOverview(){
+  const grid = document.getElementById('lifeOverviewGrid');
+  if(!grid) return;
+
+  const stats = state.stats || {};
+  const trading = computeTradeStats();
+  const finance = computeNetWorthSummary();
+  const learningHours = Math.round((Number(stats.learningHours)||0)*10)/10;
+  const readingHours = Math.round((Number(stats.readingHours)||0)*10)/10;
+  const totalGoals = state.targetGoals.length;
+  const completedGoals = state.targetGoals.filter(goal=>goal.done).length;
+  const todayMissionTotal = state.missions.length;
+  const todayMissionDone = state.missions.filter(isMissionDoneToday).length;
+
+  const cards = [
+    {
+      label:'Current Streak',value:`${Number(stats.currentStreak)||0} hari`,
+      hint:`Rekor terpanjang: ${Number(stats.longestStreak)||0} hari · Total hari aktif: ${Number(stats.activeDays)||0}`
+    },
+    {
+      label:'Kekayaan Bersih',value:fmtIDR(finance.netWorth),
+      hint:`Aset ${fmtIDR(finance.totalAssets)} · Kewajiban ${fmtIDR(finance.totalLiabilities)}`
+    },
+    {
+      label:'Trading Win Rate',value:`${trading.wr}%`,
+      hint:trading.total?`${trading.wins} win · ${trading.losses} loss · ${trading.breakevens} break even`:'Belum ada trade yang dicatat.'
+    },
+    {
+      label:'Waktu Belajar & Membaca',value:`${(learningHours+readingHours).toFixed(1)} jam`,
+      hint:`Belajar ${learningHours.toFixed(1)} jam · Membaca ${readingHours.toFixed(1)} jam`
+    },
+    {
+      label:'Target Tercapai',value:`${completedGoals}/${totalGoals}`,
+      hint:totalGoals?`${Math.round((completedGoals/totalGoals)*100)}% dari seluruh target pribadi.`:'Belum ada target pribadi yang dibuat.'
+    },
+    {
+      label:'Mission Hari Ini',value:`${todayMissionDone}/${todayMissionTotal}`,
+      hint:todayMissionTotal?`${Math.round((todayMissionDone/todayMissionTotal)*100)}% mission harian selesai.`:'Belum ada mission harian yang dibuat.'
+    }
+  ];
+
+  grid.innerHTML = cards.map(card=>`
+    <div class="card stat-card overview-card">
+      <div><div class="stat-label">${card.label}</div><div class="stat-value">${card.value}</div></div>
+      <div class="overview-hint">${card.hint}</div>
+    </div>
+  `).join('');
+}

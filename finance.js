@@ -150,7 +150,103 @@ function saveAsset(id){
   closeModal(); saveAndRenderAll();
 }
 
+function computeNetWorthSummary(){
+  const totalAssets = state.assetAllocation.reduce((sum,item)=>sum+(parseFloat(item.value)||0),0);
+  const totalLiabilities = state.liabilities.reduce((sum,item)=>sum+(parseFloat(item.balance)||0),0);
+  return {totalAssets,totalLiabilities,netWorth:totalAssets-totalLiabilities};
+}
+
+function renderNetWorth(){
+  const summaryEl = document.getElementById('netWorthSummaryCard');
+  const listEl = document.getElementById('liabilityList');
+  if(!summaryEl || !listEl) return;
+  const totals = computeNetWorthSummary();
+  summaryEl.innerHTML = `
+    <div class="card stat-card net-worth-card">
+      <div class="stat-label">Kekayaan Bersih Terdaftar</div>
+      <div class="stat-value">${fmtIDR(totals.netWorth)}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px;">Total aset terdaftar dikurangi seluruh kewajiban.</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-label">Total Aset Terdaftar</div>
+      <div class="stat-value net-pos">${fmtIDR(totals.totalAssets)}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px;">Berdasarkan data Asset Allocation.</div>
+    </div>
+    <div class="card stat-card">
+      <div class="stat-label">Total Kewajiban</div>
+      <div class="stat-value net-neg">${fmtIDR(totals.totalLiabilities)}</div>
+      <div class="muted" style="font-size:11px;margin-top:4px;">Saldo utang/cicilan yang masih tersisa.</div>
+    </div>`;
+
+  const items = [...state.liabilities].sort((a,b)=>(a.name||'').localeCompare(b.name||''));
+  if(items.length===0){
+    listEl.innerHTML = `<div class="empty-state"><div class="big">🧾</div><div>Belum ada kewajiban yang dicatat. Tambahkan utang atau cicilan yang masih berjalan.</div></div>`;
+    return;
+  }
+  listEl.innerHTML = items.map(item=>`
+    <div class="mission-item liability-item">
+      <div class="mission-body">
+        <div class="mission-title">${escapeHtml(item.name||'Kewajiban')}</div>
+        <div class="mission-meta"><span class="badge">${escapeHtml(item.category||'Lainnya')}</span></div>
+        ${item.notes?`<div class="muted" style="font-size:12px;margin-top:4px;">${escapeHtml(item.notes)}</div>`:''}
+      </div>
+      <div class="net-neg" style="font-weight:700;white-space:nowrap;">${fmtIDR(item.balance)}</div>
+      <div class="mission-actions">
+        <button class="btn-icon" onclick="openLiabilityModal('${item.id}')" title="Edit">✎</button>
+        <button class="btn-icon" onclick="deleteLiability('${item.id}')" title="Hapus">🗑</button>
+      </div>
+    </div>`).join('');
+}
+
+const LIABILITY_CATEGORIES = ['Pinjaman','Cicilan','Kartu Kredit','Utang Pribadi','Lainnya'];
+function openLiabilityModal(id){
+  const editing = id ? state.liabilities.find(item=>item.id===id) : null;
+  if(id && !editing) return;
+  openModal(`
+    <div class="modal-head"><h3>${editing?'Edit':'Tambah'} Kewajiban</h3><button class="modal-close" onclick="closeModal()">×</button></div>
+    <div class="field"><label>Nama Kewajiban</label><input id="f_liabilityname" value="${editing?escapeHtml(editing.name||''):''}" placeholder="Contoh: Cicilan motor"></div>
+    <div class="form-grid">
+      <div class="field"><label>Kategori</label>
+        <select id="f_liabilitycategory">${LIABILITY_CATEGORIES.map(category=>`<option ${editing&&editing.category===category?'selected':''}>${category}</option>`).join('')}</select>
+      </div>
+      <div class="field"><label>Sisa Saldo (Rp)</label><input id="f_liabilitybalance" type="number" min="0" step="1" value="${editing?Number(editing.balance)||0:0}"></div>
+    </div>
+    <div class="field"><label>Catatan (opsional)</label><textarea id="f_liabilitynotes">${editing?escapeHtml(editing.notes||''):''}</textarea></div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal()">Batal</button>
+      <button class="btn btn-primary" onclick="saveLiability('${id||''}')">Simpan</button>
+    </div>
+  `);
+}
+function saveLiability(id){
+  const name = document.getElementById('f_liabilityname').value.trim();
+  const balance = Math.max(0,Number(document.getElementById('f_liabilitybalance').value)||0);
+  if(!name){ showToast('Nama kewajiban wajib diisi',''); return; }
+  if(balance<=0){ showToast('Sisa saldo harus lebih dari 0',''); return; }
+  const data = {
+    name,
+    category:document.getElementById('f_liabilitycategory').value,
+    balance,
+    notes:document.getElementById('f_liabilitynotes').value.trim()
+  };
+  if(id){
+    const item = state.liabilities.find(entry=>entry.id===id);
+    if(!item) return;
+    Object.assign(item,data);
+  }else{
+    state.liabilities.push({id:uid(),...data});
+  }
+  closeModal();
+  saveAndRenderAll();
+}
+function deleteLiability(id){
+  if(!confirm('Hapus kewajiban ini dari catatan kekayaan bersih?')) return;
+  state.liabilities = state.liabilities.filter(item=>item.id!==id);
+  saveAndRenderAll();
+}
+
 function renderFinance(){
   renderGoals();
   renderAllocation();
+  renderNetWorth();
 }

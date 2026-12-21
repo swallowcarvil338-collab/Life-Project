@@ -231,6 +231,16 @@
 
     <div class="section-header-row" style="margin-top:60px;">
       <div>
+        <div class="section-title">Net Worth Tracker</div>
+        <div class="section-sub">Pantau kekayaan bersih dari aset yang terdaftar dikurangi sisa kewajiban atau utang.</div>
+      </div>
+      <button class="btn btn-primary btn-sm" onclick="openLiabilityModal()">+ Tambah Kewajiban</button>
+    </div>
+    <div class="grid grid-3" id="netWorthSummaryCard" style="margin-bottom:20px;"></div>
+    <div id="liabilityList"></div>
+
+    <div class="section-header-row" style="margin-top:60px;">
+      <div>
         <div class="section-title">Pemasukan &amp; Pengeluaran</div>
         <div class="section-sub">Catat cashflow harian — muncul otomatis di Weekly/Monthly Recap.</div>
       </div>
@@ -276,6 +286,15 @@
   <div class="container">
     <div class="section-title">Statistics Dashboard</div>
     <div class="section-sub">Ringkasan seluruh perjalanan hidupmu dalam angka.</div>
+
+    <div class="section-header-row" style="margin-top:24px;margin-bottom:16px;">
+      <div>
+        <div class="section-title" style="font-size:22px;">Life Overview</div>
+        <div class="section-sub" style="margin-bottom:0;">Gambaran singkat progres kebiasaan, keuangan, tujuan, dan trading.</div>
+      </div>
+    </div>
+    <div class="grid grid-3" id="lifeOverviewGrid" style="margin-bottom:40px;"></div>
+
     <div class="grid grid-4" id="statsGrid" style="margin-bottom:32px;"></div>
 
     <div class="section-sub" style="margin-bottom:12px;">Recap</div>

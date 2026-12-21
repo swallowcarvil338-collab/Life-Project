@@ -1,6 +1,10 @@
 /* ---------- 13. CHART ---------- */
 const CHART_MODES = ['XP','Skill','Reading','Trading','Books'];
 let activeChart = 'XP';
+function getChartCanvasWidth(canvas){
+  const parentWidth = canvas && canvas.parentElement ? canvas.parentElement.clientWidth : window.innerWidth;
+  return Math.max(240,Math.floor((parentWidth||window.innerWidth)-48));
+}
 function renderChartTabs(){
   document.getElementById('chartTabs').innerHTML = CHART_MODES.map(m=>
     `<button class="chip ${m===activeChart?'active':''}" onclick="setChart('${m}')">${m}</button>`
@@ -12,7 +16,7 @@ function drawChart(){
   const canvas = document.getElementById('mainChart');
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || canvas.parentElement.clientWidth-48;
+  const w = getChartCanvasWidth(canvas);
   const h = 240;
   canvas.width = w*dpr; canvas.height = h*dpr;
   canvas.style.width = w+'px'; canvas.style.height = h+'px';
@@ -28,7 +32,7 @@ function drawChart(){
   } else if(activeChart==='Reading'){
     dataPoints = [state.books.filter(b=>b.status==='Selesai').length];
   } else if(activeChart==='Trading'){
-    dataPoints = state.trades.map(t=> (parseFloat(t.profit)||0)-(parseFloat(t.loss)||0));
+    dataPoints = state.trades.map(t=> (parseFloat(t.pipsProfit)||0)-(parseFloat(t.pipsLoss)||0));
     if(dataPoints.length===0) dataPoints=[0];
   } else if(activeChart==='Books'){
     const cats = {};
@@ -83,7 +87,7 @@ function drawTradeEquityChart(){
   if(!canvas) return;
   const ctx = canvas.getContext('2d');
   const dpr = window.devicePixelRatio || 1;
-  const w = canvas.clientWidth || canvas.parentElement.clientWidth-48;
+  const w = getChartCanvasWidth(canvas);
   const h = 240;
   canvas.width = w*dpr; canvas.height = h*dpr;
   canvas.style.width = w+'px'; canvas.style.height = h+'px';

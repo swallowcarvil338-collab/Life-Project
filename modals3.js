@@ -94,7 +94,6 @@ function saveBook(id){
   if(data.status==='Selesai' && wasIncomplete){
     addXP(30);
     addSkillXP('reading',20);
-    state.stats.readingHours += Math.round((data.pages||0)/40) || 1;
   }
   closeModal(); saveAndRenderAll();
 }

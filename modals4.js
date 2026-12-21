@@ -3,7 +3,7 @@ function openTradeModal(id){
   openModal(`
     <div class="modal-head"><h3>${editing?'Edit':'Tambah'} Trade</h3><button class="modal-close" onclick="closeModal()">×</button></div>
     <div class="form-grid">
-      <div class="field"><label>Tanggal</label><input id="f_date" type="date" value="${editing&&editing.date?editing.date:new Date().toISOString().slice(0,10)}"></div>
+      <div class="field"><label>Tanggal</label><input id="f_date" type="date" value="${editing&&editing.date?editing.date:todayStr()}"></div>
       <div class="field"><label>Pair</label><input id="f_pair" value="${editing?escapeHtml(editing.pair||''):''}"></div>
     </div>
     <div class="form-grid">
@@ -65,7 +65,6 @@ function saveTrade(id){
   if(isNew){
     addXP(15);
     addSkillXP('trading',20);
-    state.stats.tradingHours += 1;
   }
   closeModal(); saveAndRenderAll();
 }
