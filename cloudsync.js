@@ -34,7 +34,7 @@ function cloudHash(str){
 }
 
 function cloudIsStateEmpty(st){
-  const lists = ['missions','books','trades','projects','notes','cashflow','dailyLogs','financeGoals','assetAllocation','targetGoals','readingSessions'];
+  const lists = ['missions','books','trades','projects','notes','cashflow','dailyLogs','financeGoals','assetAllocation','liabilities','targetGoals','readingSessions'];
   if((st.profile && st.profile.totalXP) > 0) return false;
   return lists.every(k => !st[k] || st[k].length === 0);
 }

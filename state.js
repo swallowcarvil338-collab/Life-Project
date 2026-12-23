@@ -5,6 +5,7 @@
 
 /* ---------- 1. STATE ---------- */
 const STORAGE_KEY = 'project21_state_v1';
+let storageLoadError = false;
 
 const SKILL_LIST = ['learning','reading','finance','trading','health','productivity'];
 const SKILL_LABEL = {learning:'Learning',reading:'Reading',finance:'Finance',trading:'Trading',health:'Health',productivity:'Productivity'};
@@ -21,7 +22,7 @@ function defaultState(){
       name:'Rofik', avatarLetter:'R', avatarPhoto:null, title:'Newcomer of Project 21',
       mottos:['Disiplin hari ini adalah kebebasan di masa depan.'],
       activeMottoIndex:0,
-      joinDate: new Date().toISOString().slice(0,10),
+      joinDate: todayStr(),
       totalXP:0, level:1, xp:0,
       currentMissionId:null
     },
@@ -35,6 +36,7 @@ function defaultState(){
     projects:[],
     financeGoals:[], // {id,name,category,target,current,deadline,notes}
     assetAllocation:[], // {id,assetName,category,value}
+    liabilities:[], // {id,name,category,balance,notes}
     readingSessions:[], // {id,date,bookId,minutes,pages}
     activeReadingSession:null, // {startTime,bookId}
     activeLearningSession:null, // {startTime}
@@ -56,6 +58,7 @@ function loadState(){
     if(!raw) return defaultState();
     return normalizeState(JSON.parse(raw));
   }catch(e){
+    storageLoadError = true;
     console.warn('Load failed, using defaults', e);
     return defaultState();
   }
@@ -64,10 +67,17 @@ function loadState(){
 // Merge a saved/cloud state object with defaults and run all migrations.
 // Shared by loadState() (localStorage) and the cloud sync pull.
 function normalizeState(parsed){
+  parsed = parsed && typeof parsed === 'object' ? parsed : {};
   {
     // merge with defaults to survive future field additions
     const def = defaultState();
-    const merged = {...def, ...parsed, profile:{...def.profile,...parsed.profile}, contact:{...def.contact,...(parsed.contact||{})}, skills:{...def.skills,...(parsed.skills||{})}, targets:{...def.targets,...(parsed.targets||{})}, stats:{...def.stats,...(parsed.stats||{})}, financeGoals:parsed.financeGoals||[], assetAllocation:parsed.assetAllocation||[], readingSessions:parsed.readingSessions||[], activeReadingSession:parsed.activeReadingSession||null, activeLearningSession:parsed.activeLearningSession||null};
+    const merged = {...def, ...parsed, profile:{...def.profile,...parsed.profile}, contact:{...def.contact,...(parsed.contact||{})}, skills:{...def.skills,...(parsed.skills||{})}, targets:{...def.targets,...(parsed.targets||{})}, stats:{...def.stats,...(parsed.stats||{})}, financeGoals:parsed.financeGoals||[], assetAllocation:parsed.assetAllocation||[], liabilities:parsed.liabilities||[], readingSessions:parsed.readingSessions||[], activeReadingSession:parsed.activeReadingSession||null, activeLearningSession:parsed.activeLearningSession||null};
+    // Ensure every list in the schema is an array, including data from older backups.
+    ['missions','targetGoals','books','trades','projects','financeGoals','assetAllocation','liabilities','readingSessions','dailyLogs','notes','cashflow','history'].forEach(key=>{
+      if(!Array.isArray(merged[key])) merged[key] = [];
+    });
+    if(!merged.achievements || typeof merged.achievements !== 'object' || Array.isArray(merged.achievements)) merged.achievements = {};
+
     // migrate old single-string motto to the new mottos[] array format
     if(parsed.profile && parsed.profile.motto && !parsed.profile.mottos){
       merged.profile.mottos = [parsed.profile.motto];
@@ -79,7 +89,7 @@ function normalizeState(parsed){
     // migrate missions: old format used a single boolean `done`; new format resets daily via completedDates
     merged.missions = (merged.missions||[]).map(m=>{
       if(m.completedDates) return m;
-      const today = new Date().toISOString().slice(0,10);
+      const today = todayStr();
       return {...m, completedDates: m.done ? [today] : []};
     });
     merged.targetGoals = merged.targetGoals || [];
@@ -115,13 +125,42 @@ function saveState(){
       stateChangeCounter++;
       if(typeof cloudQueuePush === 'function') cloudQueuePush();
     }
+    return true;
   }catch(e){
     console.warn('Save failed (localStorage unavailable in this environment).', e);
+    return false;
   }
 }
 
 function uid(){ return Date.now().toString(36)+Math.random().toString(36).slice(2,7); }
-function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+// Dates are kept as YYYY-MM-DD using the device's local calendar, not UTC.
+// This avoids the date shifting early in the morning for users in UTC+ zones.
+function formatDateKey(value){
+  let date;
+  if(value instanceof Date){
+    date = new Date(value.getTime());
+  } else {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value));
+    date = match
+      ? new Date(Number(match[1]), Number(match[2])-1, Number(match[3]))
+      : new Date(value);
+  }
+  if(Number.isNaN(date.getTime())) throw new Error('Tanggal tidak valid');
+  const year = date.getFullYear();
+  const month = String(date.getMonth()+1).padStart(2,'0');
+  const day = String(date.getDate()).padStart(2,'0');
+  return `${year}-${month}-${day}`;
+}
+
+function shiftDateKey(dateKey, offsetDays){
+  const date = new Date(`${formatDateKey(dateKey)}T12:00:00`);
+  const offset = Number(offsetDays);
+  date.setDate(date.getDate() + (Number.isFinite(offset) ? offset : 0));
+  return formatDateKey(date);
+}
+
+function todayStr(){ return formatDateKey(new Date()); }
 function isMissionDoneToday(m){ return (m.completedDates||[]).includes(todayStr()); }
 
 /* ---------- 2. ENGINE: XP / LEVEL / RANK ---------- */
@@ -168,7 +207,7 @@ function addSkillXP(skillKey, amount){
 }
 
 function touchActiveDay(){
-  const today = new Date().toISOString().slice(0,10);
+  const today = todayStr();
   if(state.stats.lastActiveDate !== today){
     state.stats.activeDays += 1;
     state.stats.lastActiveDate = today;
@@ -176,7 +215,7 @@ function touchActiveDay(){
 }
 
 function logHistory(){
-  const today = new Date().toISOString().slice(0,10);
+  const today = todayStr();
   const last = state.history[state.history.length-1];
   if(last && last.date === today){
     last.totalXP = state.profile.totalXP;
@@ -209,7 +248,7 @@ function checkAchievements(){
   ACHIEVEMENT_DEFS.forEach(def=>{
     const already = state.achievements[def.id];
     if(!already && def.test(state)){
-      state.achievements[def.id] = {unlocked:true, date:new Date().toISOString().slice(0,10)};
+      state.achievements[def.id] = {unlocked:true, date:todayStr()};
       newlyUnlocked.push(def);
     }
   });
