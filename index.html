@@ -231,16 +231,6 @@
 
     <div class="section-header-row" style="margin-top:60px;">
       <div>
-        <div class="section-title">Net Worth Tracker</div>
-        <div class="section-sub">Pantau kekayaan bersih dari aset yang terdaftar dikurangi sisa kewajiban atau utang.</div>
-      </div>
-      <button class="btn btn-primary btn-sm" onclick="openLiabilityModal()">+ Tambah Kewajiban</button>
-    </div>
-    <div class="grid grid-3" id="netWorthSummaryCard" style="margin-bottom:20px;"></div>
-    <div id="liabilityList"></div>
-
-    <div class="section-header-row" style="margin-top:60px;">
-      <div>
         <div class="section-title">Pemasukan &amp; Pengeluaran</div>
         <div class="section-sub">Catat cashflow harian — muncul otomatis di Weekly/Monthly Recap.</div>
       </div>
@@ -286,15 +276,6 @@
   <div class="container">
     <div class="section-title">Statistics Dashboard</div>
     <div class="section-sub">Ringkasan seluruh perjalanan hidupmu dalam angka.</div>
-
-    <div class="section-header-row" style="margin-top:24px;margin-bottom:16px;">
-      <div>
-        <div class="section-title" style="font-size:22px;">Life Overview</div>
-        <div class="section-sub" style="margin-bottom:0;">Gambaran singkat progres kebiasaan, keuangan, tujuan, dan trading.</div>
-      </div>
-    </div>
-    <div class="grid grid-3" id="lifeOverviewGrid" style="margin-bottom:40px;"></div>
-
     <div class="grid grid-4" id="statsGrid" style="margin-bottom:32px;"></div>
 
     <div class="section-sub" style="margin-bottom:12px;">Recap</div>
@@ -319,6 +300,7 @@
   <div class="container">
     <div class="brand" style="justify-content:center;"><span class="dot"></span>PROJECT 21</div>
     <p class="muted">Sebuah Life Operating System pribadi — dibangun untuk digunakan bertahun-tahun.</p>
+    <div class="card" id="cloudCard" style="max-width:520px;margin:24px auto;text-align:left;"></div>
     <div class="contact-grid" id="contactLinksRow"></div>
     <div style="text-align:center;margin-top:14px;">
       <button class="btn btn-outline btn-sm" onclick="openContactModal()">✎ Edit Kontak</button>
@@ -358,5 +340,11 @@
 <script src="recap.js"></script>
 <script src="bias.js"></script>
 <script src="main.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore-compat.js"></script>
+<script src="firebase-config.js"></script>
+<script src="cloudsync.js"></script>
+<script src="cloud.js"></script>
 </body>
 </html>
