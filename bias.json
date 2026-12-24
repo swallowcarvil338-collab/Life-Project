@@ -1,11 +1,11 @@
 {
-  "label": "Bias hari Rabu, 23-12-2026",
-  "date": "2026-12-23",
-  "bias": "No Bias",
-  "reason": "Candle kedua terkurung penuh di range candle pertama.",
+  "label": "Bias hari Kamis, 24-12-2026",
+  "date": "2026-12-24",
+  "bias": "Bullish",
+  "reason": "Continuation: body candle kedua break di atas high candle pertama dan candle-nya bullish.",
   "reference_candles": {
-    "candle1_date": "2026-12-22",
-    "candle2_date": "2026-12-23"
+    "candle1_date": "2026-12-23",
+    "candle2_date": "2026-12-24"
   },
-  "updated_at": "2026-12-23T11:28:25.831280+00:00"
+  "updated_at": "2026-12-24T11:28:43.562103+00:00"
 }
