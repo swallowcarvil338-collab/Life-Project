@@ -1,11 +1,52 @@
 {
-  "label": "Bias hari Kamis, 31-12-2026",
+  "default_timeframe": "H4",
+  "timeframes": {
+    "H1": {
+      "timeframe": "H1",
+      "label": "H1 Bias \u00b7 candle terakhir ditutup 2026-12-31 06:00:00",
+      "date": "2026-12-31",
+      "bias": "No Bias",
+      "reason": "Candle kedua terkurung penuh di range candle pertama.",
+      "reference_candles": {
+        "candle1_date": "2026-12-31 05:00:00",
+        "candle2_date": "2026-12-31 06:00:00"
+      },
+      "updated_at": "2026-12-31T12:28:34.886398+00:00"
+    },
+    "H4": {
+      "timeframe": "H4",
+      "label": "H4 Bias \u00b7 candle terakhir ditutup 2026-12-31 03:00:00",
+      "date": "2026-12-31",
+      "bias": "Bullish",
+      "reason": "Reversal: low candle pertama di-sweep, close candle kedua balik masuk ke range candle pertama.",
+      "reference_candles": {
+        "candle1_date": "2026-12-30 23:00:00",
+        "candle2_date": "2026-12-31 03:00:00"
+      },
+      "updated_at": "2026-12-31T12:28:34.965068+00:00"
+    },
+    "D1": {
+      "timeframe": "D1",
+      "label": "Daily Bias \u00b7 candle terakhir 2026-12-31",
+      "date": "2026-12-31",
+      "bias": "No Bias",
+      "reason": "Candle kedua men-sweep kedua sisi candle pertama sekaligus.",
+      "reference_candles": {
+        "candle1_date": "2026-12-30",
+        "candle2_date": "2026-12-31"
+      },
+      "updated_at": "2026-12-31T12:28:35.045690+00:00"
+    }
+  },
+  "errors": {},
+  "updated_at": "2026-12-31T12:28:35.045690+00:00",
+  "timeframe": "D1",
+  "label": "Daily Bias \u00b7 candle terakhir 2026-12-31",
   "date": "2026-12-31",
   "bias": "No Bias",
   "reason": "Candle kedua men-sweep kedua sisi candle pertama sekaligus.",
   "reference_candles": {
     "candle1_date": "2026-12-30",
     "candle2_date": "2026-12-31"
-  },
-  "updated_at": "2026-12-31T12:18:59.955507+00:00"
+  }
 }
