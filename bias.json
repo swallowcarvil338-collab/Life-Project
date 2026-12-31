@@ -1,11 +1,11 @@
 {
-  "label": "Bias hari Rabu, 30-12-2026",
-  "date": "2026-12-30",
-  "bias": "Bullish",
-  "reason": "Reversal: low candle pertama di-sweep, close candle kedua balik masuk ke range candle pertama.",
+  "label": "Bias hari Kamis, 31-12-2026",
+  "date": "2026-12-31",
+  "bias": "No Bias",
+  "reason": "Candle kedua men-sweep kedua sisi candle pertama sekaligus.",
   "reference_candles": {
-    "candle1_date": "2026-12-29",
-    "candle2_date": "2026-12-30"
+    "candle1_date": "2026-12-30",
+    "candle2_date": "2026-12-31"
   },
-  "updated_at": "2026-12-30T11:52:34.936873+00:00"
+  "updated_at": "2026-12-31T12:18:59.955507+00:00"
 }
