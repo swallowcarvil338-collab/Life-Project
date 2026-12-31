@@ -1,7 +1,14 @@
+function formatUsdSigned(value){
+  const amount = Number(value);
+  if(!Number.isFinite(amount)) return '—';
+  const sign = amount>0?'+':amount<0?'-':'';
+  return `${sign}$${Math.abs(amount).toFixed(2)}`;
+}
+
 function renderTrades(){
   const table = document.getElementById('tradeTable');
   if(state.trades.length===0){
-    table.innerHTML = `<tbody><tr><td style="white-space:normal;padding:24px;text-align:center;" colspan="11">
+    table.innerHTML = `<tbody><tr><td style="white-space:normal;padding:24px;text-align:center;" colspan="13">
       <div class="big" style="font-size:32px;">📈</div>Belum ada trade. Tambahkan entri jurnal pertamamu.
     </td></tr></tbody>`;
     drawTradeEquityChart();
@@ -14,6 +21,8 @@ function renderTrades(){
       <td>${t.date||'-'}</td>
       <td><b>${escapeHtml(t.pair)}</b></td>
       <td>${t.bias||'-'}</td>
+      <td>${t.lot!=null && t.lot!=='' ? Number(t.lot).toString() : '—'}</td>
+      <td class="${t.netUsd==null || t.netUsd==='' ? '' : Number(t.netUsd)>=0?'net-pos':'net-neg'}">${t.netUsd==null || t.netUsd==='' ? '—' : formatUsdSigned(t.netUsd)}</td>
       <td>${t.entry??'-'}</td>
       <td>${t.exit??'-'}</td>
       <td>${t.rr??'-'}</td>
@@ -31,7 +40,7 @@ function renderTrades(){
   }).join('');
   table.innerHTML = `
     <thead><tr>
-      <th>Tanggal</th><th>Pair</th><th>Bias</th><th>Entry</th><th>Exit</th><th>RR</th><th>Metode</th><th>Net (pips)</th><th>Emosi</th><th>Evaluasi</th><th>Aksi</th>
+      <th>Tanggal</th><th>Pair</th><th>Bias</th><th>Lot</th><th>Net (USD)</th><th>Entry</th><th>Exit</th><th>RR</th><th>Metode</th><th>Net (pips)</th><th>Emosi</th><th>Evaluasi</th><th>Aksi</th>
     </tr></thead>
     <tbody>${rows}</tbody>
   `;
@@ -73,6 +82,14 @@ function saveTradingPlan(){
 function computeTradeStats(){
   const sorted = [...state.trades].sort((a,b)=>(a.date||'').localeCompare(b.date||''));
   const results = sorted.map(trade=>(parseFloat(trade.pipsProfit)||0)-(parseFloat(trade.pipsLoss)||0));
+  const usdResults = sorted
+    .filter(trade=>trade.netUsd!==null && trade.netUsd!==undefined && trade.netUsd!=='' && Number.isFinite(Number(trade.netUsd)))
+    .map(trade=>Number(trade.netUsd));
+  const usdWins = usdResults.filter(value=>value>0);
+  const usdLosses = usdResults.filter(value=>value<0);
+  const netUsd = usdResults.reduce((sum,value)=>sum+value,0);
+  const grossProfitUsd = usdWins.reduce((sum,value)=>sum+value,0);
+  const grossLossUsd = Math.abs(usdLosses.reduce((sum,value)=>sum+value,0));
   const wins = results.filter(value=>value>0);
   const losses = results.filter(value=>value<0);
   const breakevens = results.filter(value=>value===0).length;
@@ -116,6 +133,7 @@ function computeTradeStats(){
   return {
     total,wins:wins.length,losses:losses.length,breakevens,wr,winStreak,lossStreak,
     weekPips,monthPips,netPips,grossProfit,grossLoss,
+    usdTradeCount:usdResults.length,netUsd,grossProfitUsd,grossLossUsd,
     profitFactorLabel:Number.isFinite(profitFactor)?profitFactor.toFixed(2):(profitFactor===Infinity?'∞':'—'),
     expectancy:total?netPips/total:0,
     averageWin:wins.length?grossProfit/wins.length:0,
@@ -135,6 +153,10 @@ function renderTradeStats(){
     {label:'Loss Beruntun',val:s.lossStreak},
     {label:'Pips Minggu Ini',val:`${s.weekPips>=0?'+':''}${s.weekPips.toFixed(1)}`},
     {label:'Pips 30 Hari',val:`${s.monthPips>=0?'+':''}${s.monthPips.toFixed(1)}`},
+    {label:'Net P/L (USD)',val:s.usdTradeCount?formatUsdSigned(s.netUsd):'—'},
+    {label:'Gross Profit (USD)',val:s.usdTradeCount?`$${s.grossProfitUsd.toFixed(2)}`:'—'},
+    {label:'Gross Loss (USD)',val:s.usdTradeCount?`-$${s.grossLossUsd.toFixed(2)}`:'—'},
+    {label:'Trade dengan P/L USD',val:`${s.usdTradeCount}/${s.total}`},
     {label:'Profit Factor',val:s.profitFactorLabel},
     {label:'Expectancy',val:`${s.expectancy>=0?'+':''}${s.expectancy.toFixed(1)} pips`},
     {label:'Rata-rata Win',val:`+${s.averageWin.toFixed(1)} pips`},

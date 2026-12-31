@@ -222,7 +222,7 @@ function logHistory(){
   } else {
     state.history.push({date:today, totalXP: state.profile.totalXP});
   }
-  if(state.history.length > 90) state.history = state.history.slice(-90);
+  if(state.history.length > 400) state.history = state.history.slice(-400);
 }
 
 /* ---------- 3. ACHIEVEMENTS ---------- */

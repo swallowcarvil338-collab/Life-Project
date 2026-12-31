@@ -1,0 +1,36 @@
+PROJECT 21 — PEMBARUAN TRADING JOURNAL & RECAP
+
+FITUR YANG DIPERBARUI
+1. Trading Journal
+   - Tambahan kolom Lot dan P/L Bersih (USD) pada form trade.
+   - Tabel menampilkan Lot, Net (USD), dan Net (pips).
+   - Statistik trading menampilkan Net P/L, Gross Profit, dan Gross Loss dalam USD.
+   - P/L USD dimasukkan berdasarkan hasil bersih aktual dari platform broker. Angka tidak ditebak dari pips karena spesifikasi kontrak, instrumen, komisi, dan swap dapat berbeda.
+   - Trade lama tetap tersimpan. Trade lama yang belum memiliki lot/P/L USD akan menampilkan tanda — sampai diedit dan dilengkapi.
+
+2. XAUUSD Market Bias
+   - Pilihan timeframe H1, H4, dan Daily.
+   - Default tampilan H4.
+   - GitHub Actions memperbarui data setiap jam dan hanya memakai candle H1/H4 yang sudah tertutup.
+   - Setelah file diunggah, jalankan workflow "XAUUSD Multi-Timeframe Bias" sekali melalui tab Actions untuk membuat data H1/H4 pertama kali.
+   - Workflow memakai GitHub Secret yang sudah digunakan sebelumnya: TWELVEDATA_API_KEY.
+
+3. Overall Recap pada Statistics Dashboard
+   - Periode Minggu Ini dan Bulan Ini tetap tersedia.
+   - Tambahan Tahun Ini (1 Januari sampai hari ini) dan Custom (tanggal awal/akhir inklusif).
+   - Recap Trading USD ikut ditampilkan saat data P/L USD tersedia.
+
+CATATAN DATA
+- Field baru pada trade bersifat tambahan; data lama tidak dihapus atau diubah.
+- Riwayat XP yang disimpan aplikasi ditingkatkan dari maksimum 90 menjadi 400 snapshot agar recap tahunan ke depan lebih lengkap.
+- Riwayat versi lama hanya memiliki maksimal 90 snapshot. Karena data XP untuk bulan-bulan yang sudah terhapus tidak bisa direkonstruksi, recap dapat menampilkan — untuk XP pada periode lama yang tidak tercakup penuh oleh riwayat tersebut. Data periode lain tetap dihitung dari tanggal masing-masing.
+
+CARA MEMASANG
+1. Ekstrak PROJECT21-updated-files-only.zip.
+2. Unggah dan replace file-file sesuai struktur folder ke repository GitHub.
+3. Pastikan file .github/workflows/daily_bias.yml berada tepat di folder .github/workflows/.
+4. Commit perubahan.
+5. Buka repository GitHub > Actions > "XAUUSD Multi-Timeframe Bias" > Run workflow, jalankan sekali untuk membuat snapshot bias awal.
+6. Buka kembali GitHub Pages dan refresh halaman.
+
+Jangan menghapus atau mereset data aplikasi. Perubahan ini tidak memerlukan reset localStorage.

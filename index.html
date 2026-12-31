@@ -282,7 +282,15 @@
     <div class="filter-chips" style="margin-bottom:16px;">
       <button class="chip active" id="recapChipWeek" onclick="setRecapPeriod('week')">Minggu Ini</button>
       <button class="chip" id="recapChipMonth" onclick="setRecapPeriod('month')">Bulan Ini</button>
+      <button class="chip" id="recapChipYear" onclick="setRecapPeriod('year')">Tahun Ini</button>
+      <button class="chip" id="recapChipCustom" onclick="setRecapPeriod('custom')">Custom</button>
     </div>
+    <div id="recapCustomRange" class="form-grid" style="display:none;margin-bottom:16px;align-items:end;">
+      <div class="field"><label for="recapCustomStart">Dari tanggal</label><input id="recapCustomStart" type="date"></div>
+      <div class="field"><label for="recapCustomEnd">Sampai tanggal</label><input id="recapCustomEnd" type="date"></div>
+      <div class="field"><button class="btn btn-primary btn-sm" type="button" onclick="applyCustomRecap()">Terapkan</button></div>
+    </div>
+    <div id="recapPeriodLabel" class="muted" style="font-size:12px;margin-bottom:12px;"></div>
     <div class="grid grid-4" id="recapCard" style="margin-bottom:40px;"></div>
 
     <div class="chart-tabs" id="chartTabs"></div>
